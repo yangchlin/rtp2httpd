@@ -63,6 +63,7 @@ Unix socket listen paths must be absolute and must not contain whitespace. At st
 - `-c, --config <file>` - Specify configuration file path (default: `/etc/rtp2httpd.conf`)
 - `-C, --noconfig` - Do not read any configuration file (avoid reading the default `/etc/rtp2httpd.conf`)
 - `--pid-file <path>` - Write and lock the supervisor PID file (default: disabled)
+- `--instances-dir <path>` - Enable built-in Web management for extra instances 2–4 and store their configs there (default: disabled)
 
 ### Logging Control
 
@@ -129,6 +130,9 @@ log-format = $client_addr [$time_iso8601] "$service_url" $service_type "$upstrea
 
 # Supervisor PID file path (empty or unset means disabled)
 pid-file = /var/run/rtp2httpd.pid
+
+# Directory for built-in Web multi-instance management (enables instances 2–4)
+;instances-dir = /var/lib/rtp2httpd/instances
 
 # Maximum concurrent clients
 maxclients = 20

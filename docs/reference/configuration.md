@@ -63,6 +63,7 @@ Unix socket 监听路径必须是绝对路径，且路径中不能包含空白�
 - `-c, --config <文件>` - 指定配置文件路径 (默认 `/etc/rtp2httpd.conf`)
 - `-C, --noconfig` - 不读取任何配置文件（避免读到默认的 `/etc/rtp2httpd.conf`）
 - `--pid-file <路径>` - 写入并锁定 supervisor PID 文件 (默认: 禁用)
+- `--instances-dir <目录>` - 启用内置网页多实例管理；目录保存 2–4 号实例配置 (默认: 禁用)
 
 ### 日志控制
 
@@ -129,6 +130,9 @@ log-format = $client_addr [$time_iso8601] "$service_url" $service_type "$upstrea
 
 # supervisor PID 文件路径（留空或不配置时禁用）
 pid-file = /var/run/rtp2httpd.pid
+
+# 内置网页多实例管理目录（启用后可在状态页管理 2–4 号实例）
+;instances-dir = /var/lib/rtp2httpd/instances
 
 # 最大并发客户端数
 maxclients = 20

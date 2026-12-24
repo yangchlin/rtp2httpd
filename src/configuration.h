@@ -47,6 +47,7 @@ typedef struct {
   char *access_log;     /* Access log file path (NULL=disabled) */
   char *log_format;     /* Access log format string */
   char *pid_file;       /* Supervisor PID file path (NULL=disabled) */
+  char *instances_dir;  /* Directory for managed extra instances (NULL=disabled) */
 
   /* Network and service settings */
   int udpxy;       /* Enable UDPxy URL format support (0=no, 1=yes) */

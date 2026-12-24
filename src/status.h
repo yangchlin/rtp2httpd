@@ -18,6 +18,7 @@ typedef enum {
 
 /* Maximum number of workers for per-worker statistics */
 #define STATUS_MAX_WORKERS CONFIG_MAX_WORKERS
+#define STATUS_MAX_MANAGED_INSTANCES 3
 
 /* Maximum number of log entries to keep in circular buffer */
 #define STATUS_MAX_LOG_ENTRIES 100
@@ -157,6 +158,9 @@ typedef struct {
 
   /* Log level control */
   loglevel_t current_log_level;
+
+  /* Supervisor-published PIDs for Web-managed extra instances (slots 2-4). */
+  _Atomic uint32_t managed_instance_pids[STATUS_MAX_MANAGED_INSTANCES];
 
   /* Event notification for SSE updates */
   volatile int event_counter; /* Incremented when events occur

@@ -7,6 +7,7 @@ CONFIG_ENV="$PKG_DIR/app/.env"
 RUNTIME_ENV="$PKG_DIR/app/environment"
 BIN_DIR="$PKG_DIR/app/bin"
 CONFIG_FILE="$PKG_DIR/app/config/rtp2httpd.conf"
+INSTANCES_DIR="$PKG_DIR/app/data/instances"
 PIDFILE="$PKG_DIR/app/cache/rtp2httpd.pid"
 RUN_LOG="$PKG_DIR/log/run.log"
 
@@ -76,7 +77,7 @@ load_env_file() {
   done < "$1"
 }
 
-mkdir -p "$PKG_DIR/app/cache" "$PKG_DIR/app/data" "$PKG_DIR/log"
+mkdir -p "$PKG_DIR/app/cache" "$PKG_DIR/app/data" "$INSTANCES_DIR" "$PKG_DIR/log"
 load_env_file "$CONFIG_ENV"
 load_env_file "$RUNTIME_ENV"
 
@@ -131,6 +132,7 @@ export HOME="$PKG_DIR/app/data"
 # so these values take precedence over anything in the config file.
 set -- "$BIN" \
   --listen "$LISTEN" \
+  --instances-dir "$INSTANCES_DIR" \
   --verbose "$RTP2HTTPD_VERBOSITY" \
   --maxclients "$RTP2HTTPD_MAXCLIENTS" \
   --workers "$RTP2HTTPD_WORKERS" \

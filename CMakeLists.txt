@@ -33,6 +33,7 @@ endif()
 set(COMMON_SOURCES
   src/rtp2httpd.c
   src/supervisor.c
+  src/instances.c
   src/pid_file.c
   src/configuration.c
   src/access_log.c

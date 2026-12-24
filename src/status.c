@@ -368,6 +368,8 @@ int status_init(void) {
   status_shared->event_counter = 0;
   atomic_init(&status_shared->client_admission_owner_pid, 0);
   atomic_init(&status_shared->blocked_ip_owner_pid, 0);
+  for (int i = 0; i < STATUS_MAX_MANAGED_INSTANCES; i++)
+    atomic_init(&status_shared->managed_instance_pids[i], 0);
   atomic_init(&status_shared->log_epoch, 1);
   atomic_init(&status_shared->log_sequence, 0);
 

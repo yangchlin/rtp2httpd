@@ -2,6 +2,7 @@ import { Activity, Gauge, Layers, Users } from "lucide-react";
 import { StrictMode, startTransition, useCallback, useDeferredValue, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConnectionsSection } from "../components/status/connections-section";
+import { InstancesSection } from "../components/status/instances-section";
 import { LogsSection } from "../components/status/logs-section";
 import { ServiceControlSection } from "../components/status/service-control-section";
 import { StatusHeader } from "../components/status/status-header";
@@ -255,6 +256,8 @@ function StatusPage() {
             disabled={connectionState !== "connected"}
             locale={locale}
           />
+
+          <InstancesSection locale={locale} />
         </div>
       </div>
     </>

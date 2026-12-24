@@ -3,6 +3,7 @@
 #include "embedded_web.h"
 #include "epg.h"
 #include "http.h"
+#include "instances.h"
 #include "m3u.h"
 #include "platform_compat.h"
 #include "poller.h"
@@ -1086,6 +1087,11 @@ int connection_route_and_start(connection_t *c) {
     }
     if (api_name_len == strlen("restart-workers") && strncmp(api_name, "restart-workers", api_name_len) == 0) {
       handle_restart_workers(c);
+      return 0;
+    }
+    if (api_name_len >= strlen("instances") && strncmp(api_name, "instances", strlen("instances")) == 0 &&
+        (api_name_len == strlen("instances") || api_name[strlen("instances")] == '/')) {
+      handle_instances_api(c, api_name, api_name_len);
       return 0;
     }
 

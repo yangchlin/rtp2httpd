@@ -2,6 +2,7 @@
 #include "access_log.h"
 #include "configuration.h"
 #include "epg.h"
+#include "instances.h"
 #include "m3u.h"
 #include "pid_file.h"
 #include "platform_compat.h"
@@ -44,6 +45,7 @@ static int desired_workers = 0;
 static volatile sig_atomic_t supervisor_stop_flag = 0;
 static volatile sig_atomic_t supervisor_reload_flag = 0;
 static volatile sig_atomic_t supervisor_restart_workers_flag = 0;
+static volatile sig_atomic_t supervisor_instances_flag = 0;
 
 /* Forward declarations */
 static void supervisor_signal_handler(int signum);
@@ -79,10 +81,16 @@ static void supervisor_sigusr1_handler(int signum) {
   supervisor_restart_workers_flag = 1;
 }
 
+static void supervisor_sigusr2_handler(int signum) {
+  (void)signum;
+  supervisor_instances_flag = 1;
+}
+
 static void supervisor_install_signal_handlers(void) {
   struct sigaction sa;
   struct sigaction sa_hup;
   struct sigaction sa_usr1;
+  struct sigaction sa_usr2;
 
   memset(&sa, 0, sizeof(sa));
   sa.sa_handler = supervisor_signal_handler;
@@ -102,6 +110,12 @@ static void supervisor_install_signal_handlers(void) {
   sigemptyset(&sa_usr1.sa_mask);
   sa_usr1.sa_flags = 0;
   sigaction(SIGUSR1, &sa_usr1, NULL);
+
+  memset(&sa_usr2, 0, sizeof(sa_usr2));
+  sa_usr2.sa_handler = supervisor_sigusr2_handler;
+  sigemptyset(&sa_usr2.sa_mask);
+  sa_usr2.sa_flags = 0;
+  sigaction(SIGUSR2, &sa_usr2, NULL);
 
   /* We use waitpid() to collect children. */
   signal(SIGCHLD, SIG_DFL);
@@ -306,6 +320,8 @@ int supervisor_run(void) {
     }
   }
 
+  instances_init();
+
   if (bind_addresses == NULL) {
     bind_addresses = new_empty_bindaddr();
   }
@@ -329,6 +345,7 @@ int supervisor_run(void) {
       logger(LOG_ERROR, "Failed to spawn worker %d", i);
     }
   }
+  instances_reconcile();
 
   logger(LOG_INFO, "Entering monitoring loop");
 
@@ -341,6 +358,9 @@ int supervisor_run(void) {
 
     /* Non-blocking wait for any child */
     while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
+      if (instances_reap_child(pid, status)) {
+        continue;
+      }
       int worker_idx = find_worker_by_pid(pid);
 
       if (worker_idx < 0) {
@@ -374,6 +394,10 @@ int supervisor_run(void) {
         }
       }
     }
+
+    if (supervisor_instances_flag)
+      supervisor_instances_flag = 0;
+    instances_reconcile();
 
     /* Check for rate-limited workers that can now be restarted */
     for (i = 0; i < desired_workers; i++) {
@@ -520,10 +544,11 @@ int supervisor_run(void) {
     usleep(100000); /* 100ms */
   }
 
+  instances_stop_all();
   broadcast_signal_to_workers(SIGTERM, "Received stop signal, shutting down");
 
   /* Wait for all workers to exit with timeout */
-  int remaining = count_running_workers();
+  int remaining = count_running_workers() + instances_count_running();
   int timeout_count = 0;
   const int max_timeout = 50; /* 5 seconds (50 * 100ms) */
 
@@ -532,6 +557,10 @@ int supervisor_run(void) {
     pid_t pid = waitpid(-1, &status, WNOHANG);
 
     if (pid > 0) {
+      if (instances_reap_child(pid, status)) {
+        remaining--;
+        continue;
+      }
       int worker_idx = find_worker_by_pid(pid);
       if (worker_idx >= 0) {
         status_reap_worker(pid, worker_idx);
@@ -563,6 +592,7 @@ int supervisor_run(void) {
       }
     }
   }
+  instances_kill_all();
 
   logger(LOG_INFO, "All workers stopped, cleaning up");
 

@@ -101,6 +101,32 @@ export interface StatusPayload {
   logs: LogEntry[];
 }
 
+export interface ManagedInstance {
+  slot: number;
+  enabled: boolean;
+  running: boolean;
+  pid: number;
+  listenHost: string;
+  listenPort: number;
+  upstreamInterface: string;
+  externalM3u: string;
+  externalM3uUpdateInterval: number;
+  r2hToken: string;
+  verbosity: number;
+  maxclients: number;
+  workers: number;
+  bufferPoolMaxSize: number;
+  udpRcvbufSize: number;
+  mcastRejoinInterval: number;
+}
+
+export interface ManagedInstancesResponse {
+  success: boolean;
+  enabled: boolean;
+  instances: ManagedInstance[];
+  error?: string;
+}
+
 export interface ClientRow extends ClientEntry {
   isDisconnected: boolean;
   disconnectDurationMs?: number;

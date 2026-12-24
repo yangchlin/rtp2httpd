@@ -57,6 +57,7 @@ int cmd_cors_allow_origin_set = 0;
 int cmd_access_log_set = 0;
 int cmd_log_format_set = 0;
 int cmd_pid_file_set = 0;
+int cmd_instances_dir_set = 0;
 
 enum section_e { SEC_NONE = 0, SEC_BIND, SEC_SERVICES, SEC_GLOBAL };
 
@@ -65,7 +66,8 @@ enum long_option_e {
   OPT_USE_RELATIVE_PATH_IN_M3U,
   OPT_ACCESS_LOG,
   OPT_LOG_FORMAT,
-  OPT_PID_FILE
+  OPT_PID_FILE,
+  OPT_INSTANCES_DIR
 };
 
 /* M3U parsing state variables */
@@ -150,6 +152,8 @@ static void free_config_strings(config_t *target, bool force_free) {
     safe_free_string(&target->log_format);
   if (!cmd_pid_file_set || force_free)
     safe_free_string(&target->pid_file);
+  if (!cmd_instances_dir_set || force_free)
+    safe_free_string(&target->instances_dir);
 }
 
 static int snapshot_string(char **dst, char *src, int keep_shallow) {
@@ -803,6 +807,15 @@ void parse_global_sec(char *line) {
     return;
   }
 
+  if (strcasecmp("instances-dir", param) == 0) {
+    if (set_if_not_cmd_override(cmd_instances_dir_set, "instances-dir")) {
+      safe_free_string(&config.instances_dir);
+      if (value[0] != '\0')
+        config.instances_dir = strdup(value);
+    }
+    return;
+  }
+
   logger(LOG_ERROR, "Unknown config parameter: %s", param);
 }
 
@@ -1070,6 +1083,7 @@ int config_snapshot(config_t *snapshot) {
   snapshot->access_log = NULL;
   snapshot->log_format = NULL;
   snapshot->pid_file = NULL;
+  snapshot->instances_dir = NULL;
 
 #define SNAPSHOT_STRING(field, cmd_flag)                                                                               \
   do {                                                                                                                 \
@@ -1095,6 +1109,7 @@ int config_snapshot(config_t *snapshot) {
   SNAPSHOT_STRING(access_log, cmd_access_log_set);
   SNAPSHOT_STRING(log_format, cmd_log_format_set);
   SNAPSHOT_STRING(pid_file, cmd_pid_file_set);
+  SNAPSHOT_STRING(instances_dir, cmd_instances_dir_set);
 
 #undef SNAPSHOT_STRING
 
@@ -1283,6 +1298,7 @@ void usage(FILE *f, char *progname) {
           "default one\n"
           "\t-C --noconfig        Do not read the default config\n"
           "\t   --pid-file <path> Write and lock the supervisor PID file\n"
+          "\t   --instances-dir <path> Manage up to 3 extra instances from the Web UI\n"
           "\t-P --fcc-listen-port-range <start[-end]>  Restrict FCC UDP listen "
           "sockets to specific ports\n"
           "\t-H --hostname <hostname> Hostname to check in the Host: HTTP header "
@@ -1412,6 +1428,7 @@ void parse_cmd_line(int argc, char *argv[]) {
                                     {"access-log", required_argument, 0, OPT_ACCESS_LOG},
                                     {"log-format", required_argument, 0, OPT_LOG_FORMAT},
                                     {"pid-file", required_argument, 0, OPT_PID_FILE},
+                                    {"instances-dir", required_argument, 0, OPT_INSTANCES_DIR},
                                     {0, 0, 0, 0}};
 
   const char short_opts[] = "v:qhUm:w:b:B:c:l:P:H:XT:i:f:t:r:y:R:F:A:s:p:M:I:SCg:N:u:O:";
@@ -1647,6 +1664,13 @@ void parse_cmd_line(int argc, char *argv[]) {
         config.pid_file = strdup(optarg);
       }
       cmd_pid_file_set = 1;
+      break;
+    case OPT_INSTANCES_DIR:
+      safe_free_string(&config.instances_dir);
+      if (optarg[0] != '\0') {
+        config.instances_dir = strdup(optarg);
+      }
+      cmd_instances_dir_set = 1;
       break;
     default:
       logger(LOG_FATAL, "Unknown option! %d ", opt);
