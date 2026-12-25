@@ -429,3 +429,23 @@ msgid ""
 "rtp2httpd converts RTP/UDP/RTSP media into http stream. Here you can "
 "configure the settings."
 msgstr ""
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js
+msgid "Fatal"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js
+msgid "Error"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js
+msgid "Warn"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js
+msgid "Info"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js
+msgid "Debug"
+msgstr ""

@@ -15,6 +15,7 @@ import { useStatusApi } from "../hooks/use-status-api";
 import { useStatusTranslation } from "../hooks/use-status-translation";
 import { useTheme } from "../hooks/use-theme";
 import { formatBandwidth, formatBytes, formatDuration } from "../lib/format";
+import { translateLogLevel } from "../lib/log-translation";
 import type { Locale } from "../lib/locale";
 import { mergeClients } from "../lib/status";
 import type { ClientRow, LogEntry, StatusPayload } from "../types";
@@ -158,6 +159,10 @@ function StatusPage() {
   const totalClients = payload ? payload.totalClients : 0;
   const maxClientsDisplay = payload ? String(payload.maxClients) : "--";
   const logLevelValue = payload ? String(payload.currentLogLevel) : undefined;
+  const localizedLogLevelOptions = useMemo(
+    () => LOG_LEVEL_OPTIONS.map((option) => ({ ...option, label: translateLogLevel(locale, option.label) })),
+    [locale],
+  );
 
   const statusLabel = useMemo(() => {
     switch (connectionState) {
@@ -242,7 +247,7 @@ function StatusPage() {
 
           <LogsSection
             logs={deferredLogs}
-            options={LOG_LEVEL_OPTIONS}
+            options={localizedLogLevelOptions}
             logLevelValue={logLevelValue}
             onLogLevelChange={handleLogLevelChange}
             disabled={!logLevelValue}

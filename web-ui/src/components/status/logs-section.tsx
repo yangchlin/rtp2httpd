@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { List } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useStatusTranslation } from "../../hooks/use-status-translation";
+import { translateLogLevel, translateLogMessage } from "../../lib/log-translation";
 import type { Locale } from "../../lib/locale";
 import type { LogEntry } from "../../types";
 import { LabeledSwitch } from "../ui/labeled-switch";
@@ -137,9 +138,9 @@ function LogsSectionComponent({ logs, logLevelValue, onLogLevelChange, disabled,
                     getLogLevelClass(log.levelName),
                   )}
                 >
-                  {log.levelName}
+                  {translateLogLevel(locale, log.levelName)}
                 </span>{" "}
-                {log.message}
+                {translateLogMessage(locale, log.message)}
               </div>
             ))}
           </div>
