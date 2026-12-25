@@ -15,8 +15,8 @@ PKG_FIXUP:=cmake
 export RELEASE_VERSION
 
 PKG_SOURCE:=rtp2httpd-v$(RELEASE_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/stackia/rtp2httpd/tar.gz/v$(RELEASE_VERSION)?
-PKG_HASH:=5bd715a669649d4e9324593e56f7faa8c7c3b138f3a29c9fbc2312cd00628e7d
+PKG_SOURCE_URL:=https://codeload.github.com/yangchlin/rtp2httpd/tar.gz/v$(RELEASE_VERSION)?
+PKG_HASH:=85a519d367b68b1f8a6d4ee631e3d5cb416d601433de4083eb7865933efa8ef9
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/cmake.mk
@@ -26,7 +26,7 @@ define Package/rtp2httpd
 	SECTION:=net
 	CATEGORY:=Network
 	TITLE:=Multicast RTP/RTSP to Unicast HTTP stream converter, optimized for China IPTV
-	URL:=https://github.com/stackia/rtp2httpd
+	URL:=https://github.com/yangchlin/rtp2httpd
 endef
 
 define Package/rtp2httpd/description
